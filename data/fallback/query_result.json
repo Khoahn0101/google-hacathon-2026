@@ -1,0 +1,80 @@
+{
+  "demo_flows": {
+    "neighborhoods_most_complaints": {
+      "columns": ["borough", "complaint_count"],
+      "rows": [
+        {"borough": "BROOKLYN", "complaint_count": 48320},
+        {"borough": "QUEENS", "complaint_count": 41205},
+        {"borough": "BRONX", "complaint_count": 38710},
+        {"borough": "MANHATTAN", "complaint_count": 35980},
+        {"borough": "STATEN ISLAND", "complaint_count": 9845}
+      ],
+      "chart_type": "bar",
+      "x": "borough",
+      "y": "complaint_count",
+      "title": "Total Service Complaints by Borough (Last 30 Days)"
+    },
+    "top_complaint_types": {
+      "columns": ["complaint_type", "count"],
+      "rows": [
+        {"complaint_type": "Noise - Residential", "count": 28450},
+        {"complaint_type": "HEAT/HOT WATER", "count": 21300},
+        {"complaint_type": "Illegal Parking", "count": 18920},
+        {"complaint_type": "Blocked Driveway", "count": 15670},
+        {"complaint_type": "Street Light Condition", "count": 12340},
+        {"complaint_type": "Water System", "count": 9870},
+        {"complaint_type": "Rodent", "count": 8650},
+        {"complaint_type": "Graffiti", "count": 7430}
+      ],
+      "chart_type": "bar",
+      "x": "complaint_type",
+      "y": "count",
+      "title": "Top Complaint Types Citywide"
+    },
+    "daily_trend": {
+      "columns": ["date", "complaint_count"],
+      "rows": [
+        {"date": "2026-06-02", "complaint_count": 4210},
+        {"date": "2026-06-03", "complaint_count": 4380},
+        {"date": "2026-06-04", "complaint_count": 3950},
+        {"date": "2026-06-05", "complaint_count": 4120},
+        {"date": "2026-06-06", "complaint_count": 4560},
+        {"date": "2026-06-07", "complaint_count": 5890},
+        {"date": "2026-06-08", "complaint_count": 4230},
+        {"date": "2026-06-09", "complaint_count": 4410},
+        {"date": "2026-06-10", "complaint_count": 4670},
+        {"date": "2026-06-11", "complaint_count": 4520},
+        {"date": "2026-06-12", "complaint_count": 4780},
+        {"date": "2026-06-13", "complaint_count": 7240},
+        {"date": "2026-06-14", "complaint_count": 5100},
+        {"date": "2026-06-15", "complaint_count": 4890},
+        {"date": "2026-06-16", "complaint_count": 4700},
+        {"date": "2026-06-17", "complaint_count": 4820},
+        {"date": "2026-06-18", "complaint_count": 4950},
+        {"date": "2026-06-19", "complaint_count": 4600},
+        {"date": "2026-06-20", "complaint_count": 4430},
+        {"date": "2026-06-21", "complaint_count": 4880},
+        {"date": "2026-06-22", "complaint_count": 5120},
+        {"date": "2026-06-23", "complaint_count": 4760},
+        {"date": "2026-06-24", "complaint_count": 4640},
+        {"date": "2026-06-25", "complaint_count": 4980},
+        {"date": "2026-06-26", "complaint_count": 5200},
+        {"date": "2026-06-27", "complaint_count": 4870},
+        {"date": "2026-06-28", "complaint_count": 4730},
+        {"date": "2026-06-29", "complaint_count": 4910},
+        {"date": "2026-06-30", "complaint_count": 5050},
+        {"date": "2026-07-01", "complaint_count": 4820}
+      ],
+      "chart_type": "line",
+      "x": "date",
+      "y": "complaint_count",
+      "title": "Daily Complaint Volume Trend (Last 30 Days)"
+    }
+  },
+  "kpis": {
+    "total_complaints_30d": 147060,
+    "open_cases": 38420,
+    "avg_resolution_hours": 42.3,
+    "most_active_borough": "BROOKLYN"
+  }
+}

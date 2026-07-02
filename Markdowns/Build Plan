@@ -1,0 +1,200 @@
+---
+name: CityMind Hackathon Build
+overview: "A solo Python developer builds CityMind in 4 days: an AI-powered community decision intelligence platform using Streamlit, Gemini, BigQuery ML, and Google ADK, deployed on Cloud Run."
+todos:
+  - id: day1-setup
+    content: "Day 1: GCP env setup, BigQuery schema exploration, kick off BQML training, Streamlit skeleton, fallback JSON files"
+    status: completed
+  - id: day2-ai-core
+    content: "Day 2: Build nl_to_sql.py, agent.py (ADK with 3 tools), wire chat to BigQuery, add fallback error handling"
+    status: completed
+  - id: day3-ml-brief-ui
+    content: "Day 3: Build anomaly.py (BQML), brief.py (Gemini), polish Streamlit dark UI, first Cloud Run deploy"
+    status: in_progress
+  - id: day4-demo-prep
+    content: "Day 4: Script and rehearse 3 demo flows, verify fallbacks, record backup video, final Cloud Run deploy"
+    status: pending
+isProject: false
+---
+
+# CityMind: 4-Day Solo Python Build Plan
+
+## What You Are Building
+
+A working prototype that lets any city stakeholder type a natural language question about community data, get a chart-backed answer, see live anomaly alerts, and generate a one-click AI decision brief — all powered by Google Cloud.
+
+## Core Demo Flows (Design Everything Around These)
+
+1. User types: *"Which neighborhoods had the most service complaints last month?"* → Gemini writes SQL → BigQuery runs it → chart appears
+2. Dashboard shows a red anomaly badge: *"Unusual spike in noise complaints in Brooklyn, last 48 hours"* → BigQuery ML detected it automatically
+3. User clicks "Generate Decision Brief" → Gemini summarizes all visible data into a structured Markdown recommendation
+
+## Tech Stack (Solo Python, Speed-Optimized)
+
+- **UI + App logic:** Streamlit (everything in one Python process, no JS needed)
+- **LLM:** Gemini 1.5 Pro (NL-to-SQL + brief generation) via `google-generativeai`
+- **Agent orchestration:** Google ADK (`google-adk`) with 3 Python tool functions
+- **Data:** BigQuery — `bigquery-public-data.new_york_311.311_service_requests` (perfect for community well-being story, rich temporal + geo data)
+- **ML:** BigQuery ML `ARIMA_PLUS` for anomaly detection on complaint volume
+- **Deployment:** Cloud Run (single `Dockerfile`, deploy from source in ~5 min)
+
+## Project Structure
+
+```
+citymind/
+├── app.py                    # Streamlit entrypoint
+├── core/
+│   ├── agent.py              # ADK agent definition + tool registration
+│   ├── nl_to_sql.py          # Gemini NL-to-SQL with schema injection
+│   ├── bq_client.py          # BigQuery query wrapper
+│   ├── anomaly.py            # BQML anomaly fetch
+│   └── brief.py              # Decision brief generator
+├── prompts/
+│   └── sql_system_prompt.txt # Schema + instructions injected into every Gemini call
+├── data/fallback/
+│   ├── query_result.json     # Hardcoded fallback for demo day
+│   └── anomalies.json        # Hardcoded anomaly data
+├── Dockerfile
+├── requirements.txt
+└── .env
+```
+
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph streamlit [Streamlit App - app.py]
+        ChatBox[Chat Input]
+        ChartPanel[Chart Panel]
+        AnomalyPanel[Anomaly Alerts]
+        BriefBtn[Generate Brief Button]
+    end
+
+    subgraph agent_layer [core/agent.py - ADK Agent]
+        Agent[ADK Agent]
+        T1["Tool: query_data"]
+        T2["Tool: get_anomalies"]
+        T3["Tool: generate_brief"]
+    end
+
+    subgraph gcp [Google Cloud]
+        Gemini15Pro[Gemini 1.5 Pro]
+        BQ[(BigQuery NY 311 Dataset)]
+        BQML[BigQuery ML ARIMA_PLUS Model]
+        CloudRun[Cloud Run]
+    end
+
+    ChatBox -->|"natural language"| Agent
+    Agent --> T1
+    Agent --> T2
+    Agent --> T3
+
+    T1 -->|"schema + question"| Gemini15Pro
+    Gemini15Pro -->|"generated SQL"| T1
+    T1 -->|"SQL"| BQ
+    BQ -->|"rows"| ChartPanel
+
+    T2 --> BQML
+    BQML -->|"anomaly flags"| AnomalyPanel
+
+    T3 -->|"context data"| Gemini15Pro
+    Gemini15Pro -->|"Markdown brief"| BriefBtn
+
+    CloudRun -.->|"hosts"| streamlit
+```
+
+
+
+## The One Critical Prompt (NL-to-SQL Safety)
+
+Every call to Gemini for SQL must inject the exact schema. Put this in `prompts/sql_system_prompt.txt`:
+
+```
+You are a BigQuery SQL expert. Generate a single valid BigQuery SQL query.
+Table: `bigquery-public-data.new_york_311.311_service_requests`
+Key columns: unique_key, created_date, closed_date, agency, complaint_type,
+             descriptor, incident_zip, borough, latitude, longitude, status
+Rules:
+- Only use columns listed above. Never invent column names.
+- Always include LIMIT 1000 unless the user asks for aggregates.
+- Return ONLY the SQL query. No explanation, no markdown fences.
+Question: {user_question}
+```
+
+## Day-by-Day Schedule
+
+### Day 1 — Foundation (GCP + Data + Skeleton)
+
+- Create `.env` with `GOOGLE_CLOUD_PROJECT`, `GEMINI_API_KEY`, `BQ_DATASET`
+- Run `pip install streamlit google-generativeai google-cloud-bigquery google-adk`
+- Open BigQuery console, run 3-4 manual queries on the NY 311 dataset to understand the schema
+- **Kick off BQML training immediately** (takes 15-30 min, run it and walk away):
+  ```sql
+  CREATE OR REPLACE MODEL `your_project.citymind.complaint_forecast`
+  OPTIONS(model_type='ARIMA_PLUS', time_series_timestamp_col='date',
+          time_series_data_col='complaint_count')
+  AS SELECT DATE(created_date) AS date, COUNT(*) AS complaint_count
+  FROM `bigquery-public-data.new_york_311.311_service_requests`
+  GROUP BY date ORDER BY date;
+  ```
+- Build `core/bq_client.py` — a single `run_query(sql: str) -> list[dict]` function
+- Build Streamlit skeleton in `app.py` — 3 panels, no logic yet, just layout
+- Write `data/fallback/query_result.json` with realistic fake data for the 3 demo queries
+
+### Day 2 — Core AI (Agent + NL-to-SQL)
+
+- Build `core/nl_to_sql.py`: load system prompt → call Gemini Pro → return SQL string
+- Build `core/agent.py`: define 3 ADK tools as Python functions, register with ADK Agent
+- Wire chat input in `app.py` to call the agent → get SQL → run BQ → display result
+- Add `try/except` around every BQ call; on failure, load from `data/fallback/`
+- Test with 10 different natural language questions, fix prompt until SQL is reliable
+
+### Day 3 — ML + Brief + UI Polish
+
+- Build `core/anomaly.py`: query `ML.DETECT_ANOMALIES` on the trained model, return top 3 anomalies with human-readable labels
+- Build `core/brief.py`: collect current chat history + anomaly list → send to Gemini Flash → return Markdown
+- Polish Streamlit UI: custom CSS for dark theme, color anomaly badges red, add a sidebar with KPI counters
+- Deploy to Cloud Run for the first time (get a stable HTTPS URL):
+  ```bash
+  gcloud run deploy citymind --source . --region us-central1 --allow-unauthenticated
+  ```
+
+### Day 4 — Demo Prep + Hardening
+
+- Script and rehearse the 3 demo flows; time them (each must take under 60 seconds)
+- Verify fallback data triggers cleanly when `USE_FALLBACK=true` env var is set
+- Record a 2-minute backup screen recording of a perfect run
+- Final `gcloud run deploy` with production env vars
+- Prepare a one-slide architecture diagram for the pitch
+
+## Key Packages
+
+```
+streamlit==1.35.0
+google-generativeai>=0.7.0
+google-cloud-bigquery>=3.20.0
+google-adk>=0.1.0
+pandas>=2.0.0
+plotly>=5.20.0
+python-dotenv>=1.0.0
+```
+
+## Scope Cuts (Do Not Add These Unless Day 3 Is Ahead of Schedule)
+
+- RAG / Vertex AI Vector Search — adds 4+ hours for marginal demo value
+- AlloyDB — BigQuery is sufficient for the demo
+- User authentication — not needed for a prototype
+- Multiple city datasets — one dataset done well beats two done poorly
+
+## Judging Alignment
+
+
+| Judging Criterion   | How CityMind Covers It                                   |
+| ------------------- | -------------------------------------------------------- |
+| Use of Google Cloud | Gemini, BigQuery ML, ADK, Cloud Run                      |
+| AI/ML depth         | NL-to-SQL, ARIMA anomaly detection, LLM brief generation |
+| Problem relevance   | Citizen services, urban mobility, community engagement   |
+| Working prototype   | Live HTTPS URL on Cloud Run                              |
+| Demo quality        | 3 scripted flows with fallback safety net                |
+
+

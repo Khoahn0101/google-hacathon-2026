@@ -1,0 +1,95 @@
+CityMind — Build Status Report
+What Has Been Done
+Infrastructure & Environment
+Created project directory at d:\works\citymind\ with the full structure from the plan
+Created Python virtual environment at d:\works\citymind\.venv\ using Miniconda Python 3.13
+Installed all required packages: streamlit, google-adk 1.15.1, google-cloud-bigquery, google-genai, google-cloud-aiplatform, plotly, pandas, db-dtypes, python-dotenv
+Installed Google Cloud SDK (gcloud CLI) v575.0.0 via winget
+Completed Application Default Credentials (ADC) login via gcloud auth application-default login
+Set quota project for ADC billing against the $300 credit
+Confirmed the project has Vertex AI API enabled with access to gemini-2.5-flash and newer models
+.env Configuration
+GOOGLE_GENAI_USE_VERTEXAI=TRUE
+GOOGLE_CLOUD_PROJECT=project-bb051ea7-63d5-479f-a5c
+GOOGLE_CLOUD_LOCATION=us-central1
+BQ_DATASET=citymind
+USE_FALLBACK=false
+Project Files Written
+File	Purpose	Status
+app.py
+Streamlit UI — dark theme, chat panel, chart panel, brief panel, sidebar KPIs + anomalies
+Done
+core/agent.py
+Google ADK agent with 3 tools: query_data, get_anomalies_tool, generate_brief_tool
+Done
+core/nl_to_sql.py
+Gemini NL-to-SQL with schema injection using google-genai + Vertex AI
+Done
+core/bq_client.py
+BigQuery query wrapper + KPI fetcher with fallback
+Done
+core/anomaly.py
+BigQuery ML ML.DETECT_ANOMALIES fetcher with fallback
+Done
+core/brief.py
+Decision brief generator using google-genai + Vertex AI
+Done
+prompts/sql_system_prompt.txt
+Schema-injected system prompt; patched to ban MONTH/YEAR TIMESTAMP intervals
+Done
+data/fallback/query_result.json
+Hardcoded realistic NYC 311 data for demo-day fallback
+Done
+data/fallback/anomalies.json
+Hardcoded anomaly data for demo-day fallback
+Done
+Dockerfile
+Cloud Run–ready container targeting port 8080
+Done
+.dockerignore
+Excludes .venv, .env, __pycache__ from image
+Done
+requirements.txt
+Pinned dependencies
+Done
+Verified Working
+Gemini 2.5 Flash on Vertex AI responds correctly via ADC (tested: "CityMind online.")
+NL-to-SQL generates valid BigQuery SQL from natural language (tested: "Which boroughs had the most complaints last month?" → correct INTERVAL 30 DAY SQL)
+Streamlit app starts cleanly on http://localhost:8501 with no import errors
+UI layout renders: sidebar with KPI cards + anomaly alerts, chat panel, demo buttons, chart panel, brief panel
+Update (Jul 2) — Full Flow Tested and Fixed
+Root cause of the "0 rows" bug found: the NY 311 public dataset is FROZEN — newest record is 2021-11-08. Any query relative to CURRENT_TIMESTAMP() returns nothing. All date logic is now anchored to 2021-11-08:
+- prompts/sql_system_prompt.txt: instructs Gemini to treat 2021-11-08 as "now"
+- core/bq_client.py get_kpis(): anchored 30-day window (returns 254,546 complaints, BROOKLYN top)
+- core/anomaly.py: rewritten — old SQL passed borough/complaint_type columns into a citywide ARIMA model (schema mismatch, always fell back). Now detects citywide daily anomalies over the last 90 days of data, joins back to find the top driver (borough + complaint type), and excludes the partial final day (false "collapse" anomaly)
+
+BQML model trained: project-bb051ea7-63d5-479f-a5c.citymind.complaint_forecast (ARIMA_PLUS, citywide daily)
+
+Other fixes:
+- app.py no longer runs Gemini+BigQuery twice per question; the agent's query_data tool caches rows for the chart
+- Agent markdown answers and the brief are now converted to HTML (pip install markdown, added to requirements.txt) so bold/lists render properly in the chat bubbles
+- USE_FALLBACK=true now works fully offline: canned chat answers, chart, KPIs, anomalies, and brief with zero network calls
+- Diagnostic scripts added under tests/ (test_bq.py, test_nl_to_sql.py, test_pipeline.py, test_agent.py, train_bqml.py)
+
+Verified end-to-end (all passing):
+- BigQuery access: 27M rows readable via ADC
+- NL-to-SQL: all 3 demo questions produce valid SQL and real rows
+- ADK agent: answers data questions and anomaly questions with correct numbers
+- ML.DETECT_ANOMALIES: returns 2 real anomalies (Missed Collection spikes, Oct 2021)
+- Decision brief: Gemini generates the full structured markdown brief from live KPIs + anomalies
+- Streamlit boots headless with HTTP 200
+- Fallback mode returns canned KPIs and 3 anomalies offline
+
+What Still Needs To Be Done
+Day 3 — Remaining
+ Open the app in a real browser and click through the 3 demo flows (charts, badges, brief rendering)
+ First Cloud Run deploy — gcloud run deploy citymind --source . --region us-central1 --allow-unauthenticated
+ Decide how to present the frozen dataset (say "data through Nov 2021" or relabel demo copy)
+Day 4 — Hardening & Demo Prep
+ Script 3 demo flows and rehearse each under 60 seconds
+ Record a 2-minute backup video of a perfect run
+ Final Cloud Run deploy with production env vars (service account needs BigQuery Job User + Vertex AI User roles)
+ One-slide architecture diagram for the pitch deck
+Optional (If Ahead of Schedule)
+ RAG layer — embed 10–15 NYC city policy PDFs into Vertex AI Vector Search and add a search_knowledge tool to the ADK agent
+ Auto-submit the demo buttons (currently they prefill the input; presenter still clicks Send)

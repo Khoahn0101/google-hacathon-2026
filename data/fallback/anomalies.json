@@ -1,0 +1,42 @@
+{
+  "anomalies": [
+    {
+      "id": "anomaly_001",
+      "severity": "high",
+      "borough": "BROOKLYN",
+      "complaint_type": "Noise - Residential",
+      "detected_date": "2026-07-01",
+      "observed_count": 7240,
+      "expected_count": 4380,
+      "deviation_pct": 65.3,
+      "label": "Unusual spike in Noise complaints in Brooklyn",
+      "description": "Complaint volume is 65% above the 30-day average. Peak period: 10 PM – 2 AM. Possible correlation with outdoor events or construction activity."
+    },
+    {
+      "id": "anomaly_002",
+      "severity": "medium",
+      "borough": "BRONX",
+      "complaint_type": "HEAT/HOT WATER",
+      "detected_date": "2026-07-01",
+      "observed_count": 1820,
+      "expected_count": 980,
+      "deviation_pct": 85.7,
+      "label": "HEAT/HOT WATER complaints surge in The Bronx",
+      "description": "Nearly double the typical volume of heating complaints. Primarily concentrated in ZIP codes 10451–10456. May indicate systemic utility infrastructure issue."
+    },
+    {
+      "id": "anomaly_003",
+      "severity": "low",
+      "borough": "QUEENS",
+      "complaint_type": "Illegal Parking",
+      "detected_date": "2026-06-30",
+      "observed_count": 2340,
+      "expected_count": 1750,
+      "deviation_pct": 33.7,
+      "label": "Elevated Illegal Parking reports in Queens",
+      "description": "Moderate increase above baseline. Concentrated near Jamaica and Flushing neighborhoods. Possibly related to local events or reduced enforcement presence."
+    }
+  ],
+  "last_updated": "2026-07-02T07:00:00Z",
+  "model_name": "citymind.complaint_forecast"
+}
