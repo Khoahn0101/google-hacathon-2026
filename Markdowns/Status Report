@@ -80,16 +80,33 @@ Verified end-to-end (all passing):
 - Streamlit boots headless with HTTP 200
 - Fallback mode returns canned KPIs and 3 anomalies offline
 
+Update (Jul 3) — Demo Polish Done, Deploy Prepared
+- Demo buttons are now one-click: clicking Demo 1/2/3 runs the question immediately (no separate Send press). Chat submit logic refactored into a single process_question() used by both paths
+- Frozen-dataset labeling fixed in the UI: sidebar header now reads "KPIs — Latest 30 Days of Data" and the footer says "NYC 311 Open Dataset (2010 – Nov 2021)"
+- Markdowns/Demo Script written: 3 rehearsable flows with narration lines, timings, fallback/insurance steps, and a judge-facing tech one-liner
+- deploy.ps1 created: full first-deploy command with env vars and 1Gi memory. .dockerignore now also excludes tests/ and Markdowns/
+- App re-verified: boots headless with HTTP 200 after the refactor
+
+DEPLOYED (Jul 3): https://citymind-614773925051.us-central1.run.app
+First Cloud Run deploy succeeded (revision citymind-00001-zhw, HTTP 200 verified). The initial failure was the default compute service account missing the Cloud Build role on this new project; fixed with:
+  gcloud projects add-iam-policy-binding project-bb051ea7-63d5-479f-a5c --member="serviceAccount:614773925051-compute@developer.gserviceaccount.com" --role="roles/cloudbuild.builds.builder"
+Redeploys: just run .\deploy.ps1 again.
+
+Update (Jul 5) — Four Product Features Added
+- SQL transparency: every agent answer now has a "View SQL (N rows)" expander showing the generated BigQuery SQL; chart data downloadable as CSV; brief downloadable as citymind_brief.md
+- Map view: questions like "Map noise complaints across the city" now render an interactive dark-theme density map of NYC (density_mapbox, 500 points). New Demo 4 button. SQL prompt rule 7 selects lat/lon for map/where questions; agent instructed to never claim it can't map
+- Conversational follow-ups: agent rewrites follow-ups ("what about just noise?") into self-contained queries using session history (tested working); after each answer Gemini suggests 3 follow-up chips that run on click. Static chips in fallback mode
+- 14-day forecast panel: core/forecast.py runs ML.FORECAST on the ARIMA model (90% confidence); right column shows actuals (solid) + forecast (dashed) + confidence band. data/fallback/forecast.json for offline mode. Model retrained excluding the partial final day (2021-11-08) which was skewing the forecast low
+- All tests extended and passing (tests/test_pipeline.py now covers forecast + suggestions; tests/test_agent.py covers follow-up rewriting and map answers); app boots HTTP 200; fallback mode verified offline
+- Redeployed to Cloud Run (same URL)
+
 What Still Needs To Be Done
 Day 3 — Remaining
- Open the app in a real browser and click through the 3 demo flows (charts, badges, brief rendering)
- First Cloud Run deploy — gcloud run deploy citymind --source . --region us-central1 --allow-unauthenticated
- Decide how to present the frozen dataset (say "data through Nov 2021" or relabel demo copy)
+ Open the live URL in a real browser and click through the 3 demo flows (charts, badges, brief rendering). The runtime service account has been granted roles/bigquery.jobUser, roles/bigquery.dataViewer, and roles/aiplatform.user, so the sidebar KPIs should show real numbers (254,546 total). If you ever see 147,060 instead, the app has silently fallen back to canned data — check Cloud Run logs
 Day 4 — Hardening & Demo Prep
- Script 3 demo flows and rehearse each under 60 seconds
+ Rehearse the 3 flows in Markdowns/Demo Script, each under 60 seconds
  Record a 2-minute backup video of a perfect run
- Final Cloud Run deploy with production env vars (service account needs BigQuery Job User + Vertex AI User roles)
+ Final Cloud Run deploy (default compute service account needs BigQuery Job User + Vertex AI User roles if not already Editor)
  One-slide architecture diagram for the pitch deck
 Optional (If Ahead of Schedule)
  RAG layer — embed 10–15 NYC city policy PDFs into Vertex AI Vector Search and add a search_knowledge tool to the ADK agent
- Auto-submit the demo buttons (currently they prefill the input; presenter still clicks Send)

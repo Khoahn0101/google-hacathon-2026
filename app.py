@@ -5,6 +5,7 @@ from pathlib import Path
 
 import streamlit as st
 import plotly.express as px
+import plotly.graph_objects as go
 import pandas as pd
 import markdown as md
 from dotenv import load_dotenv
@@ -139,7 +140,7 @@ for key, default in [
     ("brief_text", None),
     ("anomalies", []),
     ("kpis", {}),
-    ("pending_input", ""),
+    ("suggestions", []),
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -165,6 +166,16 @@ def load_kpi_fetcher():
 def load_brief_generator():
     from core.brief import generate_brief
     return generate_brief
+
+@st.cache_resource(show_spinner=False)
+def load_suggester():
+    from core.suggest import suggest_followups
+    return suggest_followups
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def load_forecast() -> dict:
+    from core.forecast import get_forecast
+    return get_forecast()
 
 
 # ── Fallback helpers ──────────────────────────────────────────────────────────
@@ -223,10 +234,83 @@ def fmt(n) -> str:
 
 
 # ── Chart renderer ────────────────────────────────────────────────────────────
+def render_map(df: pd.DataFrame, title: str):
+    df = df.dropna(subset=["latitude", "longitude"])
+    if df.empty:
+        st.dataframe(df, use_container_width=True)
+        return
+    fig = px.density_mapbox(
+        df,
+        lat="latitude",
+        lon="longitude",
+        radius=8,
+        center=dict(lat=40.71, lon=-74.0),
+        zoom=8.7,
+        mapbox_style="carto-darkmatter",
+        title=title[:80],
+        color_continuous_scale=["#0d1117", "#1f6feb", "#58a6ff", "#f85149"],
+    )
+    fig.update_layout(
+        paper_bgcolor="#0d1117",
+        font_color="#e6edf3",
+        margin=dict(l=10, r=10, t=50, b=10),
+        height=480,
+        coloraxis_showscale=False,
+    )
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption(f"{len(df):,} incident locations plotted")
+
+
+def render_forecast(data: dict):
+    actuals = pd.DataFrame(data.get("actuals", []))
+    forecast = pd.DataFrame(data.get("forecast", []))
+    if actuals.empty or forecast.empty:
+        return
+
+    fig = go.Figure()
+    # Confidence band: upper first, then lower filled down to it.
+    fig.add_trace(go.Scatter(
+        x=forecast["date"], y=forecast["upper"],
+        mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip",
+    ))
+    fig.add_trace(go.Scatter(
+        x=forecast["date"], y=forecast["lower"],
+        mode="lines", line=dict(width=0), fill="tonexty",
+        fillcolor="rgba(88, 166, 255, 0.15)", name="90% confidence",
+    ))
+    fig.add_trace(go.Scatter(
+        x=actuals["date"], y=actuals["complaint_count"],
+        mode="lines", line=dict(color="#58a6ff", width=2), name="Actual",
+    ))
+    fig.add_trace(go.Scatter(
+        x=forecast["date"], y=forecast["forecast"],
+        mode="lines", line=dict(color="#d29922", width=2, dash="dash"),
+        name="Forecast",
+    ))
+    fig.update_layout(
+        plot_bgcolor="#0d1117",
+        paper_bgcolor="#0d1117",
+        font_color="#e6edf3",
+        margin=dict(l=20, r=20, t=30, b=30),
+        height=300,
+        xaxis=dict(gridcolor="#21262d"),
+        yaxis=dict(gridcolor="#21262d", title="Complaints/day"),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+
 def render_chart(rows: list, title: str):
     if not rows:
         return
     df = pd.DataFrame(rows)
+    cols_lower = {c.lower(): c for c in df.columns}
+    if "latitude" in cols_lower and "longitude" in cols_lower:
+        df = df.rename(columns={cols_lower["latitude"]: "latitude",
+                                cols_lower["longitude"]: "longitude"})
+        render_map(df, title)
+        return
+
     numeric_cols = df.select_dtypes(include="number").columns.tolist()
     text_cols = [c for c in df.columns if c not in numeric_cols]
 
@@ -275,7 +359,7 @@ with st.sidebar:
     <hr style="border-color:#21262d; margin:10px 0;">
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="section-header">Live KPIs — Last 30 Days</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">KPIs — Latest 30 Days of Data</div>', unsafe_allow_html=True)
 
     if not st.session_state.kpis:
         try:
@@ -335,7 +419,7 @@ with st.sidebar:
     <hr style="border-color:#21262d; margin:14px 0 8px;">
     <div style="font-size:10px; color:#484f58; text-align:center;">
       Powered by Gemini · BigQuery ML · Google ADK<br>
-      NYC 311 Open Dataset
+      NYC 311 Open Dataset (2010 – Nov 2021)
     </div>
     """, unsafe_allow_html=True)
 
@@ -350,51 +434,15 @@ with col_main:
     <div style="font-size:11px; color:#8b949e; margin-bottom:8px;">Try a demo question:</div>
     """, unsafe_allow_html=True)
 
-    demo_prompts = [
-        "Which boroughs had the most complaints last month?",
-        "Show daily noise complaint trends over the last 30 days",
-        "What are the top 8 complaint types citywide?",
-    ]
-    demo_cols = st.columns(3)
-    for i, (col, prompt) in enumerate(zip(demo_cols, demo_prompts)):
-        with col:
-            if st.button(f"Demo {i + 1}", key=f"demo_{i}", use_container_width=True, help=prompt):
-                st.session_state["pending_input"] = prompt
-
-    for msg in st.session_state.messages:
-        st.markdown(f"""
-        <div class="chat-user">
-          <div class="chat-label">YOU</div>
-          {msg['question']}
-        </div>
-        <div class="clearfix"></div>
-        <div class="chat-agent">
-          <div class="chat-label">CITYMIND</div>
-          {md_to_html(msg['answer'])}
-        </div>
-        <div class="clearfix"></div>
-        """, unsafe_allow_html=True)
-
-    with st.form(key="chat_form", clear_on_submit=True):
-        pending = st.session_state.pop("pending_input", "")
-        user_input = st.text_input(
-            "question",
-            value=pending,
-            placeholder="e.g. Which neighborhoods have the most open cases?",
-            label_visibility="collapsed",
-        )
-        col_send, col_brief = st.columns([3, 1])
-        with col_send:
-            submitted = st.form_submit_button("Send", use_container_width=True)
-        with col_brief:
-            gen_brief_btn = st.form_submit_button("Generate Brief", use_container_width=True)
-
-    if submitted and user_input.strip():
-        question = user_input.strip()
+    def process_question(question: str) -> None:
+        """Run a question through the agent (or fallback), store answer + chart, rerun."""
         with st.spinner("Analyzing..."):
+            sql = None
+            row_count = 0
             if USE_FALLBACK:
                 flow = get_fallback_flow(question)
                 response = fallback_answer(question, flow)
+                row_count = len(flow["rows"])
                 st.session_state.chart_data = {"rows": flow["rows"], "question": flow["title"]}
             else:
                 # Reuse the rows the agent's query_data tool fetches instead of
@@ -412,6 +460,8 @@ with col_main:
 
                 if get_last_query_result:
                     result = get_last_query_result()
+                    sql = result.get("sql")
+                    row_count = len(result.get("rows") or [])
                     if result.get("rows"):
                         st.session_state.chart_data = {
                             "rows": result["rows"],
@@ -422,8 +472,71 @@ with col_main:
             "question": question,
             "answer": response,
             "answer_summary": response[:200],
+            "sql": sql,
+            "row_count": row_count,
         })
+
+        try:
+            st.session_state.suggestions = load_suggester()(question, response)
+        except Exception:
+            st.session_state.suggestions = []
         st.rerun()
+
+    demo_prompts = [
+        "Which boroughs had the most complaints last month?",
+        "Show daily noise complaint trends over the last 30 days",
+        "What are the top 8 complaint types citywide?",
+        "Map noise complaints across the city",
+    ]
+    demo_cols = st.columns(4)
+    for i, (col, prompt) in enumerate(zip(demo_cols, demo_prompts)):
+        with col:
+            if st.button(f"Demo {i + 1}", key=f"demo_{i}", use_container_width=True, help=prompt):
+                process_question(prompt)
+
+    for i, msg in enumerate(st.session_state.messages):
+        st.markdown(f"""
+        <div class="chat-user">
+          <div class="chat-label">YOU</div>
+          {msg['question']}
+        </div>
+        <div class="clearfix"></div>
+        <div class="chat-agent">
+          <div class="chat-label">CITYMIND</div>
+          {md_to_html(msg['answer'])}
+        </div>
+        <div class="clearfix"></div>
+        """, unsafe_allow_html=True)
+        if msg.get("sql"):
+            with st.expander(f"View SQL ({msg.get('row_count', 0)} rows)", expanded=False):
+                st.code(msg["sql"], language="sql")
+
+    if st.session_state.messages and st.session_state.suggestions:
+        st.markdown(
+            '<div style="font-size:11px; color:#8b949e; margin:6px 0 4px;">Suggested follow-ups:</div>',
+            unsafe_allow_html=True,
+        )
+        sug_cols = st.columns(len(st.session_state.suggestions))
+        for i, (col, sug) in enumerate(zip(sug_cols, st.session_state.suggestions)):
+            with col:
+                if st.button(sug, key=f"sug_{len(st.session_state.messages)}_{i}",
+                             use_container_width=True):
+                    process_question(sug)
+
+    with st.form(key="chat_form", clear_on_submit=True):
+        user_input = st.text_input(
+            "question",
+            placeholder="e.g. Which neighborhoods have the most open cases?",
+            label_visibility="collapsed",
+        )
+        col_send, col_brief = st.columns([3, 1])
+        with col_send:
+            submitted = st.form_submit_button("Send", use_container_width=True)
+        with col_brief:
+            gen_brief_btn = st.form_submit_button("Generate Brief", use_container_width=True)
+
+    if submitted and user_input.strip():
+        process_question(user_input.strip())
 
     if gen_brief_btn:
         with st.spinner("Generating Executive Decision Brief..."):
@@ -446,12 +559,29 @@ with col_right:
     if st.session_state.chart_data:
         cd = st.session_state.chart_data
         render_chart(cd["rows"], cd["question"])
+        csv_bytes = pd.DataFrame(cd["rows"]).to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "Download data (CSV)",
+            data=csv_bytes,
+            file_name="citymind_query_result.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
     else:
         st.markdown("""
         <div class="empty-chart">
           Chart will appear here after your first data query.
         </div>
         """, unsafe_allow_html=True)
+
+    st.markdown('<div class="section-header">14-Day Complaint Volume Forecast</div>',
+                unsafe_allow_html=True)
+    try:
+        render_forecast(load_forecast())
+        st.caption("BigQuery ML ARIMA_PLUS forecast with 90% confidence interval")
+    except Exception as e:
+        st.markdown(f'<div class="empty-chart">Forecast unavailable: {e}</div>',
+                    unsafe_allow_html=True)
 
     if st.session_state.brief_text:
         st.markdown('<div class="section-header">Executive Decision Brief</div>',
@@ -460,6 +590,16 @@ with col_right:
             f'<div class="brief-container">{md_to_html(st.session_state.brief_text)}</div>',
             unsafe_allow_html=True,
         )
-        if st.button("Clear Brief", use_container_width=True):
-            st.session_state.brief_text = None
-            st.rerun()
+        col_dl, col_clear = st.columns(2)
+        with col_dl:
+            st.download_button(
+                "Download Brief (.md)",
+                data=st.session_state.brief_text,
+                file_name="citymind_brief.md",
+                mime="text/markdown",
+                use_container_width=True,
+            )
+        with col_clear:
+            if st.button("Clear Brief", use_container_width=True):
+                st.session_state.brief_text = None
+                st.rerun()

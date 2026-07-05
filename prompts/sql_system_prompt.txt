@@ -33,5 +33,8 @@ Rules:
 4. For borough filters, values are ALL CAPS: 'BROOKLYN', 'MANHATTAN', 'QUEENS', 'BRONX', 'STATEN ISLAND'
 5. Return ONLY the raw SQL query. No explanations, no markdown fences, no comments.
 6. For trend/time queries, GROUP BY DATE(created_date) and ORDER BY date.
+7. For map/location/"where" questions (e.g. "map noise complaints", "where are the rat complaints"),
+   SELECT latitude, longitude, complaint_type (no aggregation), filter
+   latitude IS NOT NULL AND longitude IS NOT NULL, and LIMIT 500.
 
 Question: {user_question}

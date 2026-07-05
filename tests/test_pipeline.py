@@ -25,4 +25,25 @@ history = [{"question": "Which boroughs had the most complaints last month?",
 brief = generate_brief(history, anomalies, kpis)
 print(brief[:600])
 print("...")
+
+print("=" * 70)
+print("4) Forecast (ML.FORECAST)")
+from core.forecast import get_forecast
+fc = get_forecast()
+assert fc["actuals"] and fc["forecast"], "forecast returned empty series"
+print(f"actuals: {len(fc['actuals'])} days, forecast: {len(fc['forecast'])} days")
+print(f"  last actual:    {fc['actuals'][-1]}")
+print(f"  first forecast: {fc['forecast'][0]}")
+
+print("=" * 70)
+print("5) Follow-up suggestions")
+from core.suggest import suggest_followups
+sugs = suggest_followups(
+    "Which boroughs had the most complaints last month?",
+    "Brooklyn led with 75,492 complaints, followed by Queens and Manhattan.",
+)
+assert len(sugs) == 3, f"expected 3 suggestions, got {len(sugs)}"
+for s in sugs:
+    print(f"  - {s}")
+
 print("PIPELINE OK")

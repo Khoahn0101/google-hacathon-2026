@@ -8,7 +8,8 @@ from core.agent import ask_agent
 
 for q in [
     "Which boroughs had the most complaints last month?",
-    "Are there any anomalies I should know about?",
+    "What about just noise complaints?",
+    "Map noise complaints across the city",
 ]:
     print("=" * 70)
     print(f"Q: {q}")

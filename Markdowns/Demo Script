@@ -1,0 +1,44 @@
+# CityMind — Demo Script
+
+Target: each flow under 60 seconds. Rehearse with a timer.
+Opening line: "CityMind lets any city stakeholder ask questions about community data in plain English and get decision-ready answers — powered end-to-end by Google Cloud."
+
+Note on data: the NYC 311 public dataset is frozen at Nov 8, 2021. If asked, say: "We use the full 27-million-row NYC 311 open dataset; the public snapshot runs through November 2021."
+
+## Flow 1 — Natural language to insight (~50s)
+
+1. Click **Demo 1** ("Which boroughs had the most complaints last month?").
+2. While it runs (~8s), narrate: "Gemini converts the question to BigQuery SQL through a Google ADK agent, runs it against 27 million real service requests, and charts the answer."
+3. Point at the answer: Brooklyn leads with ~75,000 complaints; chart shows all five boroughs.
+4. Open the **View SQL** expander: "Full transparency — analysts can audit every query." Mention the CSV download.
+5. Type the follow-up: "What about just noise complaints?" — the agent understands context (Manhattan takes the lead). Point at the suggested follow-up chips: "The AI guides the exploration."
+
+## Flow 1b — The map (~20s, optional crowd-pleaser)
+
+1. Click **Demo 4** ("Map noise complaints across the city").
+2. An interactive density map of NYC renders — hotspots glow in Manhattan and the Bronx.
+3. One line: "Same pipeline — Gemini just selected coordinates instead of aggregates, and the dashboard picked the right visualization automatically."
+
+## Flow 2 — AI anomaly detection + forecast (~45s)
+
+1. Point at the sidebar **AI Anomaly Alerts** — red HIGH badges.
+2. Narrate: "A BigQuery ML ARIMA model continuously forecasts expected complaint volume. When reality deviates, CityMind flags it — here it caught citywide spikes driven by missed garbage collection in Brooklyn and Staten Island, 14–16% above forecast."
+3. Point at the **14-Day Complaint Volume Forecast** panel (right column): "The same model looks forward — dashed line is the forecast, shaded band is 90% confidence. That's how a department head plans staffing for next week, not just reacts to last week."
+4. Ask in chat: "Are there any anomalies I should know about?" — the agent explains the same alerts conversationally.
+
+## Flow 3 — One-click decision brief (~45s)
+
+1. Click **Generate Brief**.
+2. While it runs (~10s), narrate: "Gemini fuses the session's findings, live KPIs, and active anomalies into an executive brief a department head can act on."
+3. Scroll the brief: Situation Summary → Key Findings → Active Alerts → Recommended Actions → Priority Score.
+4. Close: "From question to decision in under three minutes, on a live Cloud Run deployment."
+
+## Demo-day insurance
+
+- If Wi-Fi or APIs fail: restart with `USE_FALLBACK=true` — the entire UI works offline with realistic canned data (answers, charts, KPIs, anomalies, brief).
+- Backup: play the pre-recorded 2-minute video.
+- Warm up before presenting: load the app once and run Demo 1 so caches are hot.
+
+## Tech stack one-liner (for judges)
+
+Streamlit on Cloud Run · Google ADK agent · Gemini 2.5 Flash (NL-to-SQL + briefs, via Vertex AI) · BigQuery + BigQuery ML ARIMA_PLUS · NYC 311 open dataset.

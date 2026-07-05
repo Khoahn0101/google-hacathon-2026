@@ -27,6 +27,8 @@ SELECT
   DATE(created_date) AS date,
   COUNT(*) AS complaint_count
 FROM `bigquery-public-data.new_york_311.311_service_requests`
+-- exclude the dataset's partial final day (cuts off ~2 AM); it would skew the forecast low
+WHERE DATE(created_date) < DATE '2021-11-08'
 GROUP BY date
 ORDER BY date
 """

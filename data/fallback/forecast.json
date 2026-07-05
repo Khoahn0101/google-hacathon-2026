@@ -1,0 +1,34 @@
+{
+  "actuals": [
+    {"date": "2021-10-25", "complaint_count": 8286},
+    {"date": "2021-10-26", "complaint_count": 7910},
+    {"date": "2021-10-27", "complaint_count": 8450},
+    {"date": "2021-10-28", "complaint_count": 11544},
+    {"date": "2021-10-29", "complaint_count": 9120},
+    {"date": "2021-10-30", "complaint_count": 7230},
+    {"date": "2021-10-31", "complaint_count": 6890},
+    {"date": "2021-11-01", "complaint_count": 8340},
+    {"date": "2021-11-02", "complaint_count": 8125},
+    {"date": "2021-11-03", "complaint_count": 8560},
+    {"date": "2021-11-04", "complaint_count": 8290},
+    {"date": "2021-11-05", "complaint_count": 8710},
+    {"date": "2021-11-06", "complaint_count": 7150},
+    {"date": "2021-11-07", "complaint_count": 6980}
+  ],
+  "forecast": [
+    {"date": "2021-11-08", "forecast": 8420.5, "lower": 7150.2, "upper": 9690.8},
+    {"date": "2021-11-09", "forecast": 8510.3, "lower": 7180.6, "upper": 9840.0},
+    {"date": "2021-11-10", "forecast": 8475.8, "lower": 7090.4, "upper": 9861.2},
+    {"date": "2021-11-11", "forecast": 8390.2, "lower": 6950.7, "upper": 9829.7},
+    {"date": "2021-11-12", "forecast": 8620.9, "lower": 7130.5, "upper": 10111.3},
+    {"date": "2021-11-13", "forecast": 7240.1, "lower": 5710.8, "upper": 8769.4},
+    {"date": "2021-11-14", "forecast": 6980.6, "lower": 5420.3, "upper": 8540.9},
+    {"date": "2021-11-15", "forecast": 8530.4, "lower": 6930.1, "upper": 10130.7},
+    {"date": "2021-11-16", "forecast": 8460.7, "lower": 6820.9, "upper": 10100.5},
+    {"date": "2021-11-17", "forecast": 8495.2, "lower": 6810.6, "upper": 10179.8},
+    {"date": "2021-11-18", "forecast": 8410.8, "lower": 6690.2, "upper": 10131.4},
+    {"date": "2021-11-19", "forecast": 8650.3, "lower": 6890.7, "upper": 10409.9},
+    {"date": "2021-11-20", "forecast": 7260.5, "lower": 5470.1, "upper": 9050.9},
+    {"date": "2021-11-21", "forecast": 7010.2, "lower": 5190.8, "upper": 8829.6}
+  ]
+}
