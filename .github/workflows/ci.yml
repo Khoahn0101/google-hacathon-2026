@@ -42,3 +42,6 @@ jobs:
         run: python tests/test_action_loop.py
         env:
           USE_FALLBACK: "true"
+          # Avoid accidental ADC / Vertex init during offline helper imports.
+          GOOGLE_CLOUD_PROJECT: ""
+          GOOGLE_GENAI_USE_VERTEXAI: "FALSE"

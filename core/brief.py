@@ -1,16 +1,24 @@
 import os
 
-from google import genai
 from dotenv import load_dotenv
 
 load_dotenv()
 
-_client = genai.Client(
-    vertexai=True,
-    project=os.getenv("GOOGLE_CLOUD_PROJECT", ""),
-    location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
-)
 _MODEL = "gemini-2.5-flash"
+_client = None
+
+
+def _get_client():
+    """Lazy Vertex client — offline tests import helpers without GCP creds."""
+    global _client
+    if _client is None:
+        from google import genai
+        _client = genai.Client(
+            vertexai=True,
+            project=os.getenv("GOOGLE_CLOUD_PROJECT", ""),
+            location=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"),
+        )
+    return _client
 
 
 def _case_section(cases: list[dict]) -> str:
@@ -109,5 +117,5 @@ def generate_brief(chat_history: list[dict], anomalies: list[dict], kpis: dict,
            "citywide baselines to avoid overclaiming success." if case_summary else "")
     )
 
-    response = _client.models.generate_content(model=_MODEL, contents=prompt)
+    response = _get_client().models.generate_content(model=_MODEL, contents=prompt)
     return response.text
