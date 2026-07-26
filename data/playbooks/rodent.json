@@ -1,0 +1,56 @@
+{
+  "id": "rodent",
+  "title": "Rodent Infestation Response",
+  "match": ["Rodent", "Rat Sighting", "Mice", "Unsanitary Condition"],
+  "owner_agency": "DSNY",
+  "escalation_threshold_pct": 25,
+  "sla_hint": "DOHMH and DSNY coordinate baiting and lot cleaning; high-volume ZIPs justify targeted bait-station sweeps.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "district_supervisor",
+      "text": "Notify DSNY district ops for the top ZIPs; request lot cleaning and trash set-out enforcement along repeat addresses."
+    },
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Share the repeat-address drill-down with DOHMH pest control for coordinated baiting."
+    },
+    {
+      "action": "escalate",
+      "role": "borough_chief",
+      "text": "If volume stays elevated beyond 5 days across 2+ districts, escalate for borough-wide bait-station redeployment."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Track daily rodent complaint volume in the affected ZIPs for 7 days after cleaning/baiting."
+    }
+  ],
+  "escalation": {
+    "next_owner": "DSNY",
+    "to_role": "borough_chief",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "borough_chief",
+        "text": "Prior cleaning did not beat baselines — authorize borough-wide bait stations in the top ZIPs within 48h."
+      },
+      {
+        "action": "assign",
+        "role": "ops_analyst",
+        "text": "Coordinate DOHMH inspection of the top 10 repeat addresses from the drill-down."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Re-monitor for 7 days under the new intervention window."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "district_supervisor",
+    "subject": "[CityMind] Rodent complaint spike in {borough} — cleaning/baiting requested",
+    "body": "Team,\n\nCityMind detected a rodent-related complaint spike in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nTop affected ZIPs: {top_zips}\n\nRequested actions:\n1. Lot cleaning and set-out enforcement in top ZIPs\n2. Coordinate DOHMH baiting on repeat addresses\n3. Status update within 48 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}

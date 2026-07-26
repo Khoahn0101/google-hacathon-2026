@@ -1,0 +1,56 @@
+{
+  "id": "water_leak",
+  "title": "Water Leak / Main Break Response",
+  "match": ["Water System", "Water Leak", "Leak", "Water Main", "Sewer"],
+  "owner_agency": "DEP",
+  "escalation_threshold_pct": 25,
+  "sla_hint": "DEP prioritizes main breaks and active leaks; high-volume clusters may indicate a trunk-line issue.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "dep_dispatch",
+      "text": "Dispatch field crews to the top ZIPs and repeat addresses; confirm whether complaints map to a known main or service leak."
+    },
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Cross-check resolution-time drill-down; flag segments with rising open duration for crew surge."
+    },
+    {
+      "action": "escalate",
+      "role": "borough_chief",
+      "text": "If volume stays elevated or a trunk-line failure is suspected, escalate to the DEP borough chief for emergency repair authorization."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Track daily leak/sewer complaint volume and average resolution hours for 7 days."
+    }
+  ],
+  "escalation": {
+    "next_owner": "DEP",
+    "to_role": "borough_chief",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "borough_chief",
+        "text": "Prior dispatch did not beat baselines — authorize emergency trunk-line inspection in the top ZIPs."
+      },
+      {
+        "action": "assign",
+        "role": "dep_dispatch",
+        "text": "Surge crews on repeat addresses and publish hourly open/closed counts until the cluster clears."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Re-check outcome after the new 7-day intervention window."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "dep_dispatch",
+    "subject": "[CityMind] Water leak/sewer spike in {borough} — dispatch requested",
+    "body": "Team,\n\nCityMind detected a water leak/sewer complaint spike in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nTop affected ZIPs: {top_zips}\n\nRequested actions:\n1. Dispatch crews to top ZIPs and repeat addresses\n2. Confirm main vs service leak\n3. Status update within 24 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}

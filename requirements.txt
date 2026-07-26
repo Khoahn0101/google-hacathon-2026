@@ -7,3 +7,4 @@ plotly>=5.20.0
 python-dotenv>=1.0.0
 db-dtypes>=1.0.0
 markdown>=3.5.0
+google-cloud-firestore>=2.16.0

@@ -1,0 +1,285 @@
+{
+ "top_zips": [
+  {
+   "incident_zip": "11211",
+   "complaint_count": 412
+  },
+  {
+   "incident_zip": "11206",
+   "complaint_count": 388
+  },
+  {
+   "incident_zip": "11237",
+   "complaint_count": 341
+  },
+  {
+   "incident_zip": "11221",
+   "complaint_count": 296
+  },
+  {
+   "incident_zip": "11216",
+   "complaint_count": 254
+  },
+  {
+   "incident_zip": "11207",
+   "complaint_count": 231
+  },
+  {
+   "incident_zip": "11233",
+   "complaint_count": 198
+  },
+  {
+   "incident_zip": "11238",
+   "complaint_count": 176
+  }
+ ],
+ "hour_of_day": [
+  {
+   "hour": 0,
+   "complaint_count": 310
+  },
+  {
+   "hour": 1,
+   "complaint_count": 285
+  },
+  {
+   "hour": 2,
+   "complaint_count": 190
+  },
+  {
+   "hour": 3,
+   "complaint_count": 95
+  },
+  {
+   "hour": 4,
+   "complaint_count": 60
+  },
+  {
+   "hour": 5,
+   "complaint_count": 45
+  },
+  {
+   "hour": 6,
+   "complaint_count": 55
+  },
+  {
+   "hour": 7,
+   "complaint_count": 80
+  },
+  {
+   "hour": 8,
+   "complaint_count": 120
+  },
+  {
+   "hour": 9,
+   "complaint_count": 140
+  },
+  {
+   "hour": 10,
+   "complaint_count": 155
+  },
+  {
+   "hour": 11,
+   "complaint_count": 170
+  },
+  {
+   "hour": 12,
+   "complaint_count": 185
+  },
+  {
+   "hour": 13,
+   "complaint_count": 175
+  },
+  {
+   "hour": 14,
+   "complaint_count": 165
+  },
+  {
+   "hour": 15,
+   "complaint_count": 180
+  },
+  {
+   "hour": 16,
+   "complaint_count": 210
+  },
+  {
+   "hour": 17,
+   "complaint_count": 250
+  },
+  {
+   "hour": 18,
+   "complaint_count": 300
+  },
+  {
+   "hour": 19,
+   "complaint_count": 380
+  },
+  {
+   "hour": 20,
+   "complaint_count": 470
+  },
+  {
+   "hour": 21,
+   "complaint_count": 560
+  },
+  {
+   "hour": 22,
+   "complaint_count": 610
+  },
+  {
+   "hour": 23,
+   "complaint_count": 420
+  }
+ ],
+ "agencies": [
+  {
+   "agency_name": "New York City Police Department",
+   "complaint_count": 3120
+  },
+  {
+   "agency_name": "Department of Environmental Protection",
+   "complaint_count": 640
+  },
+  {
+   "agency_name": "Department of Buildings",
+   "complaint_count": 180
+  }
+ ],
+ "peer_days": [
+  {
+   "date": "2026-06-17",
+   "complaint_count": 4022
+  },
+  {
+   "date": "2026-06-18",
+   "complaint_count": 4602
+  },
+  {
+   "date": "2026-06-19",
+   "complaint_count": 4513
+  },
+  {
+   "date": "2026-06-20",
+   "complaint_count": 4897
+  },
+  {
+   "date": "2026-06-21",
+   "complaint_count": 4133
+  },
+  {
+   "date": "2026-06-22",
+   "complaint_count": 5016
+  },
+  {
+   "date": "2026-06-23",
+   "complaint_count": 4048
+  },
+  {
+   "date": "2026-06-24",
+   "complaint_count": 4164
+  },
+  {
+   "date": "2026-06-25",
+   "complaint_count": 4614
+  },
+  {
+   "date": "2026-06-26",
+   "complaint_count": 4702
+  },
+  {
+   "date": "2026-06-27",
+   "complaint_count": 4218
+  },
+  {
+   "date": "2026-06-28",
+   "complaint_count": 4091
+  },
+  {
+   "date": "2026-06-29",
+   "complaint_count": 4939
+  },
+  {
+   "date": "2026-06-30",
+   "complaint_count": 4230
+  },
+  {
+   "date": "2026-07-01",
+   "complaint_count": 7040
+  },
+  {
+   "date": "2026-07-02",
+   "complaint_count": 4613
+  },
+  {
+   "date": "2026-07-03",
+   "complaint_count": 4641
+  },
+  {
+   "date": "2026-07-04",
+   "complaint_count": 4421
+  },
+  {
+   "date": "2026-07-05",
+   "complaint_count": 4602
+  },
+  {
+   "date": "2026-07-06",
+   "complaint_count": 4535
+  },
+  {
+   "date": "2026-07-07",
+   "complaint_count": 4988
+  },
+  {
+   "date": "2026-07-08",
+   "complaint_count": 4184
+  },
+  {
+   "date": "2026-07-09",
+   "complaint_count": 4747
+  },
+  {
+   "date": "2026-07-10",
+   "complaint_count": 4222
+  },
+  {
+   "date": "2026-07-11",
+   "complaint_count": 4395
+  },
+  {
+   "date": "2026-07-12",
+   "complaint_count": 4698
+  },
+  {
+   "date": "2026-07-13",
+   "complaint_count": 4289
+  },
+  {
+   "date": "2026-07-14",
+   "complaint_count": 4307
+  },
+  {
+   "date": "2026-07-15",
+   "complaint_count": 4787
+  }
+ ],
+ "resolution_hours": [
+  {
+   "closed_count": 820,
+   "avg_resolution_hours": 36.4,
+   "median_resolution_hours": 24.0
+  }
+ ],
+ "repeat_addresses": [
+  {
+   "incident_address": "123 BEDFORD AVE",
+   "incident_zip": "11211",
+   "complaint_count": 28
+  },
+  {
+   "incident_address": "456 GRAHAM AVE",
+   "incident_zip": "11206",
+   "complaint_count": 19
+  }
+ ]
+}

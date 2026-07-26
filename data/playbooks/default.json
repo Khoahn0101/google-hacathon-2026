@@ -1,0 +1,56 @@
+{
+  "id": "default",
+  "title": "General Complaint Surge Response",
+  "match": [],
+  "owner_agency": "OTI / 311 Operations",
+  "escalation_threshold_pct": 25,
+  "sla_hint": "Route to the responding agency identified in the drill-down; standard agency SLAs apply.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Identify the lead responding agency from the agency drill-down and forward the anomaly summary with top ZIPs and peak hours."
+    },
+    {
+      "action": "assign",
+      "role": "agency_liaison",
+      "text": "Request the responding agency confirm awareness and provide an initial assessment within 48 hours."
+    },
+    {
+      "action": "escalate",
+      "role": "deputy_director",
+      "text": "If no agency response within 48h or volume keeps rising, escalate to the deputy director for interagency coordination."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Track daily complaint volume for the affected segment for 7 days."
+    }
+  ],
+  "escalation": {
+    "next_owner": "OTI / 311 Operations",
+    "to_role": "deputy_director",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "deputy_director",
+        "text": "Prior liaison outreach did not beat baselines — convene an interagency stand-up within 24h."
+      },
+      {
+        "action": "assign",
+        "role": "agency_liaison",
+        "text": "Confirm a named owner at the responding agency and a written mitigation plan."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Re-monitor segment volume for 7 days under the new intervention anchor."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "agency_liaison",
+    "subject": "[CityMind] Complaint volume anomaly in {borough} — assessment requested",
+    "body": "Team,\n\nCityMind detected a complaint volume anomaly in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nComplaint type: {complaint_type}\nTop affected ZIPs: {top_zips}\n\nRequested actions:\n1. Confirm receipt and assign an owner\n2. Initial assessment within 48 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}

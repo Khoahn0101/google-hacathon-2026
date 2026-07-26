@@ -20,3 +20,6 @@ Thumbs.db
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local workflow-state store (Firestore stand-in for offline/fallback mode)
+data/local_state/

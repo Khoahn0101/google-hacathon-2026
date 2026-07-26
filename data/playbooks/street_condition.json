@@ -1,0 +1,56 @@
+{
+  "id": "street_condition",
+  "title": "Street Condition / Pothole Response",
+  "match": ["Street Condition", "Street Light Condition", "Pothole", "Damaged Tree", "Sidewalk Condition"],
+  "owner_agency": "DOT",
+  "escalation_threshold_pct": 25,
+  "sla_hint": "DOT prioritizes safety defects; clustered pothole/street complaints often follow freeze-thaw or construction.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "borough_maintenance",
+      "text": "Schedule repair crews for the top ZIPs; prioritize safety defects and high-traffic corridors from the drill-down."
+    },
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Check for recent construction permits or freeze-thaw events that explain the surge; note repeat addresses."
+    },
+    {
+      "action": "escalate",
+      "role": "borough_commissioner_liaison",
+      "text": "If volume stays elevated beyond 5 days or spans multiple community boards, escalate for temporary crew surge."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Track daily street-condition complaint volume and resolution hours for 7 days after repairs start."
+    }
+  ],
+  "escalation": {
+    "next_owner": "DOT",
+    "to_role": "borough_commissioner_liaison",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "borough_commissioner_liaison",
+        "text": "Prior repairs did not beat baselines — authorize a temporary crew surge in the top ZIPs for 72h."
+      },
+      {
+        "action": "assign",
+        "role": "borough_maintenance",
+        "text": "Clear the top 10 repeat addresses first; publish daily closed counts."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Re-monitor under the new intervention anchor for 7 days."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "borough_maintenance",
+    "subject": "[CityMind] Street condition spike in {borough} — repairs requested",
+    "body": "Team,\n\nCityMind detected a street-condition complaint spike in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nTop affected ZIPs: {top_zips}\n\nRequested actions:\n1. Schedule repairs in top ZIPs / high-traffic corridors\n2. Clear repeat addresses first\n3. Status update within 48 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}

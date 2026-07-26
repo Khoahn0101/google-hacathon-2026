@@ -1,0 +1,56 @@
+{
+  "id": "missed_collection",
+  "title": "Missed Collection Response",
+  "match": ["Missed Collection", "Sanitation Condition", "Dirty Conditions", "Litter Basket"],
+  "owner_agency": "DSNY",
+  "escalation_threshold_pct": 20,
+  "sla_hint": "DSNY targets pickup within 24h of a verified missed-collection report.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "district_supervisor",
+      "text": "Notify the DSNY district supervisor for the affected ZIPs; request same-day route audit for the top 3 ZIPs in the drill-down."
+    },
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Cross-check collection truck GPS/route logs for the anomaly window to identify skipped segments."
+    },
+    {
+      "action": "escalate",
+      "role": "borough_chief",
+      "text": "If volume stays above forecast beyond 48h or spans 3+ districts, escalate to the DSNY borough chief for crew reallocation."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Watch daily missed-collection volume in the affected borough for 7 days; confirm return to forecast band."
+    }
+  ],
+  "escalation": {
+    "next_owner": "DSNY",
+    "to_role": "borough_chief",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "borough_chief",
+        "text": "Prior response did not beat baselines — reallocate crews across districts covering the top ZIPs within 24h."
+      },
+      {
+        "action": "assign",
+        "role": "ops_analyst",
+        "text": "Publish a before/after volume snapshot to the borough chief and confirm route-audit findings were acted on."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Re-open monitoring for 7 days under the new intervention anchor; escalate again only if still no improvement."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "district_supervisor",
+    "subject": "[CityMind] Missed Collection spike in {borough} — action requested",
+    "body": "Team,\n\nCityMind detected a missed-collection complaint spike in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nTop affected ZIPs: {top_zips}\n\nRequested actions:\n1. Same-day route audit for the top ZIPs\n2. GPS/route log review for the anomaly window\n3. Status update within 24 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}

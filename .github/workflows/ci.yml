@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: SQL guard
+        run: python tests/test_sql_guard.py
+        env:
+          USE_FALLBACK: "true"
+
+      - name: Data mode (no silent fallback)
+        run: python tests/test_data_mode.py
+
+      - name: NL-to-SQL golden (offline structural)
+        run: python tests/test_nl_to_sql_golden.py
+        env:
+          USE_FALLBACK: "true"
+
+      - name: Action loop (offline)
+        run: python tests/test_action_loop.py
+        env:
+          USE_FALLBACK: "true"

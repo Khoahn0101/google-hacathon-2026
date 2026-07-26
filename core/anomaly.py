@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-USE_FALLBACK = os.getenv("USE_FALLBACK", "false").lower() == "true"
+from .data_mode import note_degraded, use_fallback
+
 FALLBACK_PATH = Path(__file__).parent.parent / "data" / "fallback"
 BQ_DATASET = os.getenv("BQ_DATASET", "citymind")
 GCP_PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
@@ -16,9 +17,13 @@ DATA_END = "2021-11-08"
 
 
 def get_anomalies() -> list[dict]:
-    """Fetch anomalies from BigQuery ML or return fallback data."""
-    if USE_FALLBACK or not GCP_PROJECT:
+    """Fetch anomalies from BigQuery ML, or canned data in demo mode."""
+    if use_fallback():
         return _load_fallback()
+
+    if not GCP_PROJECT:
+        note_degraded("anomalies: GOOGLE_CLOUD_PROJECT not set")
+        return []
 
     try:
         from google.cloud import bigquery
@@ -76,8 +81,9 @@ def get_anomalies() -> list[dict]:
         """
         rows = [dict(r) for r in client.query(detect_sql).result()]
 
+        # Empty can mean "no anomalies" — not a silent canned fallback.
         if not rows:
-            return _load_fallback()
+            return []
 
         anomalies = []
         for i, r in enumerate(rows):
@@ -119,7 +125,8 @@ def get_anomalies() -> list[dict]:
 
     except Exception as e:
         print(f"[ANOMALY ERROR] {e}")
-        return _load_fallback()
+        note_degraded(f"anomalies: {e}")
+        return []
 
 
 def _load_fallback() -> list[dict]:

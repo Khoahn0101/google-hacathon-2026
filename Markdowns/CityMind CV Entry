@@ -1,0 +1,50 @@
+# CityMind — CV Entry (paste into PROJECTS section)
+
+Match format from Huynh_Nam_Khoa_CV.pdf — place below Amazon RAG or as most recent project.
+
+---
+
+CityMind — AI Community Decision Intelligence Copilot · Jul 2026
+citymind-614773925051.us-central1.run.app · Google Cloud Hackathon · Solo Project
+• Built and deployed a full-stack decision intelligence copilot for city personnel on Google Cloud, enabling natural-language exploration of 27M+ NYC 311 service records without SQL — live on Cloud Run with scale-to-zero HTTPS hosting.
+• Designed a Google ADK agent (Gemini 2.5 Flash) with three tools — NL-to-SQL query, BQML anomaly fetch, and executive brief generation — orchestrating tool use from conversational input including contextual follow-ups (e.g. "what about just noise complaints?").
+• Implemented Gemini-powered NL-to-SQL with schema-injected prompts against BigQuery public data; validated 3 demo flows returning real aggregates (e.g. 75K+ borough-level complaints) with SQL transparency, CSV export, and interactive Plotly charts/maps (500 geo points).
+• Trained BigQuery ML ARIMA_PLUS time-series model for citywide complaint forecasting; integrated ML.DETECT_ANOMALIES and ML.FORECAST to surface HIGH-severity alerts (+14–16% volume spikes) and 14-day projections with 90% confidence bands in the dashboard.
+• Shipped offline fallback mode (USE_FALLBACK=true) and one-click demo flows for presentation reliability; configured Cloud Run deploy pipeline with IAM roles for BigQuery Job User, Vertex AI User, and Cloud Build.
+
+---
+
+# Optional SKILLS line additions (merge into existing SKILLS section)
+
+Google Cloud / MLOps: BigQuery · BigQuery ML · Vertex AI · Gemini · Google ADK · Cloud Run · Docker
+App / Viz: Streamlit · Plotly · pandas
+
+---
+
+# Optional one-line SUMMARY addition (if you want GCP mentioned upfront)
+
+Append to summary or weave in:
+"...Built a Google Cloud decision-intelligence copilot (Gemini, BigQuery ML, ADK, Cloud Run) over 27M civic service records for a hackathon prototype."
+
+---
+
+# Full updated PROJECTS section (copy-paste ready)
+
+CityMind — AI Community Decision Intelligence Copilot · Jul 2026
+citymind-614773925051.us-central1.run.app · Google Cloud Hackathon · Solo Project
+• Built and deployed a full-stack decision intelligence copilot for city personnel on Google Cloud, enabling natural-language exploration of 27M+ NYC 311 service records without SQL — live on Cloud Run with scale-to-zero HTTPS hosting.
+• Designed a Google ADK agent (Gemini 2.5 Flash) with three tools — NL-to-SQL query, BQML anomaly fetch, and executive brief generation — orchestrating tool use from conversational input including contextual follow-ups (e.g. "what about just noise complaints?").
+• Implemented Gemini-powered NL-to-SQL with schema-injected prompts against BigQuery public data; validated 3 demo flows returning real aggregates (e.g. 75K+ borough-level complaints) with SQL transparency, CSV export, and interactive Plotly charts/maps (500 geo points).
+• Trained BigQuery ML ARIMA_PLUS time-series model for citywide complaint forecasting; integrated ML.DETECT_ANOMALIES and ML.FORECAST to surface HIGH-severity alerts (+14–16% volume spikes) and 14-day projections with 90% confidence bands in the dashboard.
+• Shipped offline fallback mode (USE_FALLBACK=true) and one-click demo flows for presentation reliability; configured Cloud Run deploy pipeline with IAM roles for BigQuery Job User, Vertex AI User, and Cloud Build.
+
+Amazon Shopping Assistant — Conversational RAG · Jun 2025
+github.com/Khoahn0101/Amazon_RAG · Personal Project
+• Built a conversational RAG pipeline over a 100k+ product Amazon catalog, using Qdrant Cloud for vector storage, bge-m3 embeddings, and Llama 3 via Groq for answer generation — delivering 1.2s end-to-end response latency.
+• Optimized retrieval with Payload Indexing and hybrid query filters on Qdrant, achieving <50ms search latency, 92% Context Precision, and 94% Faithfulness — evaluated using the Ragas framework.
+
+Temporal Localization of Distracted Driver Behaviors · Sep – Dec 2025
+Co-author · Published on arXiv · arxiv.org/abs/2603.21048
+• Co-designed a temporal action detection pipeline by integrating a custom SPPF module into a VideoMAE/ViT backbone to capture multi-scale motion features across distracted driving video segments.
+• Achieved 92.67% mAP with ViT-Giant + SPPF; co-developed a lightweight variant preserving 82.55% Top-1 accuracy at 101.85 GFLOPs/segment — a 10× compute reduction over the full model.
+• Co-authored the full paper covering model design, ablation studies, and benchmarking.

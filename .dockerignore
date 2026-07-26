@@ -6,3 +6,4 @@ __pycache__
 .git
 tests
 Markdowns
+data/local_state

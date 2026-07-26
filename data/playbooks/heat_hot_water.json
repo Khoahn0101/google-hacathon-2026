@@ -1,0 +1,56 @@
+{
+  "id": "heat_hot_water",
+  "title": "Heat / Hot Water Outage Response",
+  "match": ["HEAT/HOT WATER", "Heat", "Hot Water", "HEATING", "PLUMBING"],
+  "owner_agency": "HPD",
+  "escalation_threshold_pct": 25,
+  "sla_hint": "During heat season (Oct 1 - May 31) HPD treats heat complaints as emergencies; inspection target is 24-48h.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "hpd_inspector_lead",
+      "text": "Prioritize inspections for buildings with multiple complaints in the top ZIPs; request emergency repair orders where violations are confirmed."
+    },
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Identify repeat-offender buildings (same address, multiple complaints) from the drill-down and flag for HPD litigation review."
+    },
+    {
+      "action": "escalate",
+      "role": "borough_director",
+      "text": "If complaint volume stays above forecast beyond 72h or a single large building system failure is suspected, escalate to the HPD borough director and notify utility providers."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Track daily heat/hot-water complaint volume in the affected ZIPs for 7 days; verify inspection closure rate."
+    }
+  ],
+  "escalation": {
+    "next_owner": "HPD",
+    "to_role": "borough_director",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "borough_director",
+        "text": "Outcome check found no improvement — authorize emergency repair orders for repeat-address buildings and notify utilities."
+      },
+      {
+        "action": "assign",
+        "role": "hpd_inspector_lead",
+        "text": "Re-inspect all addresses with 3+ complaints in the anomaly window within 24h."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Track closure rate and volume for 7 days under the new intervention anchor."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "hpd_inspector_lead",
+    "subject": "[CityMind] Heat/Hot Water complaint spike in {borough} — inspections requested",
+    "body": "Team,\n\nCityMind detected a heat/hot-water complaint spike in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nTop affected ZIPs: {top_zips}\n\nRequested actions:\n1. Prioritized inspections for multi-complaint buildings\n2. Emergency repair orders where violations confirmed\n3. Status update within 24 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}

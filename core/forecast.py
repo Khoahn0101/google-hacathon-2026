@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-USE_FALLBACK = os.getenv("USE_FALLBACK", "false").lower() == "true"
+from .data_mode import note_degraded, use_fallback
+
 FALLBACK_PATH = Path(__file__).parent.parent / "data" / "fallback"
 BQ_DATASET = os.getenv("BQ_DATASET", "citymind")
 GCP_PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
@@ -20,8 +21,12 @@ def get_forecast(horizon: int = 14, actual_days: int = 45) -> dict:
 
     Returns {"actuals": [{date, complaint_count}], "forecast": [{date, forecast, lower, upper}]}.
     """
-    if USE_FALLBACK or not GCP_PROJECT:
+    if use_fallback():
         return _load_fallback()
+
+    if not GCP_PROJECT:
+        note_degraded("forecast: GOOGLE_CLOUD_PROJECT not set")
+        return {"actuals": [], "forecast": []}
 
     try:
         from google.cloud import bigquery
@@ -64,12 +69,14 @@ def get_forecast(horizon: int = 14, actual_days: int = 45) -> dict:
         ]
 
         if not actuals or not forecast:
-            return _load_fallback()
+            note_degraded("forecast: empty BigQuery / BQML result")
+            return {"actuals": [], "forecast": []}
         return {"actuals": actuals, "forecast": forecast}
 
     except Exception as e:
         print(f"[FORECAST ERROR] {e}")
-        return _load_fallback()
+        note_degraded(f"forecast: {e}")
+        return {"actuals": [], "forecast": []}
 
 
 def _load_fallback() -> dict:

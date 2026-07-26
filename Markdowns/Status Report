@@ -100,6 +100,39 @@ Update (Jul 5) — Four Product Features Added
 - All tests extended and passing (tests/test_pipeline.py now covers forecast + suggestions; tests/test_agent.py covers follow-up rewriting and map answers); app boots HTTP 200; fallback mode verified offline
 - Redeployed to Cloud Run (same URL)
 
+Update (Jul 22) — Action Loop Shipped (alert → case → playbook → outcome)
+CityMind is no longer read-only. New guided workflow on top of the anomaly alerts:
+- Firestore added for workflow state (cases, watchlist_rules, metric_results). API enabled, (default) native DB created in us-central1, Cloud Run SA granted roles/datastore.user. core/firestore_client.py falls back to a local JSON store (data/local_state/) when USE_FALLBACK=true or Firestore is unreachable
+- core/cases.py: case state machine open → investigating → actioned → monitoring → closed, plus escalated/reopened. Anomaly → case is strictly 1:1 (keyed by borough|type|date); Investigate is an upsert, never a duplicate
+- core/investigate.py: 4 templated, parameterized BigQuery drills per case (top ZIPs, hour-of-day, agency breakdown, ±14-day volume) — deterministic SQL, not NL-to-SQL
+- data/playbooks/*.json + core/playbook.py: structured response playbooks (missed collection/DSNY, noise/NYPD, heat/HPD, illegal parking/NYPD, default) with match terms, owner agency, escalation threshold, step checklist, and an email template rendered as a mailto: link + copyable text
+- core/metrics.py: shared monitored-metric primitive. evaluate_metric(rule) is pure (BQ read only); persistence is a separate function — the exact contract a Cloud Scheduler job can call later. Watchlist rules compare the last 7 days vs the prior window; outcome rules run a seasonality-aware check: treatment delta must beat BOTH the same-weekday-prior-month delta AND the citywide delta by 5 points before a case may claim "improved"
+- Page-load evaluation: on app open, all rules are evaluated once, results persisted to Firestore, fired watchlists shown as an alert banner, and monitoring cases auto-transition to closed (improved) or escalated (no improvement)
+- app.py: Investigate button on each anomaly, Active Cases panel (drill tabs, playbook checklist, notes, email handoff, status actions), Watchlists sidebar with live status dots
+- core/agent.py: 2 new ADK tools — investigate_anomaly_tool(anomaly_id) and get_playbook(complaint_type)
+- core/brief.py: brief now includes Investigation Cases and requires Recommended Actions to cite playbook steps; outcome wording references the seasonal/citywide baselines
+- Tests: tests/test_action_loop.py (22 offline checks: state machine, metric math with mocked BQ, playbook match, brief sections — all passing), tests/test_app_smoke.py (14 headless AppTest checks walking the full loop in the UI — all passing), tests/test_action_loop_live.py (live Firestore round trip + real BQ drills/metrics — verified)
+- Fallback mode walks the whole loop offline (canned drills + synthetic daily counts, local JSON store)
+
+Update (Jul 22, PM) — 3-Day Polish Executed
+- Demo reliability: Demo buttons 1-4 now run a deterministic path (Gemini SQL -> BigQuery -> chart + synthesized answer) instead of relying on the agent choosing to call its query tool; falls back to the agent path only if the data path fails. All four demo queries verified live (6/31/8/500 rows)
+- Action loop verified with real "improved" outcomes: outcome anchor moved to detection + 2-day response lag, so the before-window contains the spike and the after-window measures the post-response period. Top 3 real anomalies now genuinely close as improved (e.g. Brooklyn Missed Collection 2021-10-28: -74.7% vs +5.5% seasonal / -9.6% citywide)
+- Case outcome evidence: metric tiles (segment vs seasonal vs citywide) + before/after daily-volume chart with shaded comparison windows inside each case
+- Cases UX: section renamed to "Cases", closed cases hidden behind a "Show closed cases" toggle, expander titles show status/owner agency/drill count, escalated cases have Close case + Reopen with a hint line
+- Reset demo data button (sidebar > Demo Controls) wipes cases/watchlists/metric results with confirmation — Firestore or local store
+- Sidebar toggle fixed (header CSS no longer hides the expand arrow) + "KPIs & Alerts" fallback button; top OUTCOME/CASE OPENED banners removed per feedback
+- README rewritten: Action Loop section, Firestore in stack, honest limitations, IAM roles for deploy
+- Demo Script rewritten: 30-second pitch, exact 10-step click order (~4 min), judge Q&A, insurance steps
+- Tests: 23 offline action-loop checks + 19 UI smoke checks (incl. closed-case filter and Demo 4 map) all passing
+
+Update (Jul 22, PM) — AI Email Agent (demo)
+- core/email_agent.py: Gemini drafts a context-aware agency handoff email from the case's anomaly numbers, drill-down findings (top ZIPs, peak hour), playbook steps, and analyst notes. Falls back to the playbook template offline/on error
+- Demo send: "Send (demo)" persists to an outbox collection (Firestore or local store) with clearly fake .demo.nyc recipients — no real delivery. Sent emails render inside the case; Reset demo data clears the outbox too
+- UI: "Draft with AI" button in each case's playbook section -> editable subject/body -> Send (demo). Mailto template link kept
+- Chat agent got a 6th tool: send_agency_email(case_id) so "email the agency about this case" works conversationally
+- Live-verified: Gemini draft grounded in real BQ numbers (11,544 observed vs ~9,942 expected, real ZIPs 11234/11236/11229) with playbook actions and a status-update deadline
+- Tests: 32 offline action-loop checks + 19 UI smoke checks passing
+
 What Still Needs To Be Done
 Day 3 — Remaining
  Open the live URL in a real browser and click through the 3 demo flows (charts, badges, brief rendering). The runtime service account has been granted roles/bigquery.jobUser, roles/bigquery.dataViewer, and roles/aiplatform.user, so the sidebar KPIs should show real numbers (254,546 total). If you ever see 147,060 instead, the app has silently fallen back to canned data — check Cloud Run logs

@@ -1,0 +1,56 @@
+{
+  "id": "illegal_parking",
+  "title": "Illegal Parking Surge Response",
+  "match": ["Illegal Parking", "Blocked Driveway", "Derelict Vehicle"],
+  "owner_agency": "NYPD",
+  "escalation_threshold_pct": 30,
+  "sla_hint": "Traffic enforcement is precinct-scheduled; sustained surges justify tow-truck redeployment.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "traffic_enforcement_lead",
+      "text": "Direct enforcement agents to the top ZIPs during the peak hours identified in the drill-down; prioritize blocked driveways and hydrants."
+    },
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Check for construction closures, event permits, or changed parking regulations in the affected ZIPs that may explain the surge."
+    },
+    {
+      "action": "escalate",
+      "role": "precinct_commander",
+      "text": "If volume stays above forecast beyond 5 days, escalate to the precinct commander for tow-truck redeployment."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Track daily illegal-parking complaint counts in the affected ZIPs for 7 days after enforcement adjustment."
+    }
+  ],
+  "escalation": {
+    "next_owner": "NYPD",
+    "to_role": "precinct_commander",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "precinct_commander",
+        "text": "Prior enforcement did not beat baselines — redeploy tow trucks to the top ZIPs for 72h."
+      },
+      {
+        "action": "assign",
+        "role": "traffic_enforcement_lead",
+        "text": "Focus on repeat addresses from the drill-down; document summons and tow counts daily."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Re-check outcome after the new 7-day intervention window."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "traffic_enforcement_lead",
+    "subject": "[CityMind] Illegal parking surge in {borough} — enforcement requested",
+    "body": "Team,\n\nCityMind detected an illegal-parking complaint surge in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nTop affected ZIPs: {top_zips}\n\nRequested actions:\n1. Targeted enforcement in top ZIPs during peak hours\n2. Check for construction/event-driven causes\n3. Status update within 48 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}

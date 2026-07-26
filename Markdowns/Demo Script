@@ -1,44 +1,79 @@
 # CityMind — Demo Script
 
-Target: each flow under 60 seconds. Rehearse with a timer.
-Opening line: "CityMind lets any city stakeholder ask questions about community data in plain English and get decision-ready answers — powered end-to-end by Google Cloud."
+Target: full demo under 4 minutes. Rehearse with a timer, twice.
 
-Note on data: the NYC 311 public dataset is frozen at Nov 8, 2021. If asked, say: "We use the full 27-million-row NYC 311 open dataset; the public snapshot runs through November 2021."
+## 30-second pitch (memorize)
 
-## Flow 1 — Natural language to insight (~50s)
+"City agencies drown in 311 data but act on it slowly. CityMind is a decision copilot on Google Cloud: ask in plain English, get charts and ML anomaly alerts — then close the loop. One click opens an investigation case with BigQuery drill-downs, matches an agency playbook, and after action is taken, CityMind measures whether complaint volume actually improved — against seasonal and citywide baselines, so nobody claims credit for a citywide dip."
+
+Note on data: the NYC 311 public dataset is frozen at Nov 8, 2021. If asked, say: "We use the full 27-million-row NYC 311 open dataset; the public snapshot runs through November 2021. The architecture supports live ingest as a next step."
+
+## Exact click order (dress rehearsal, ~4 min)
+
+0. **Before presenting:** open the app once, click Demo 1 (warms BQ + Gemini caches). Sidebar → Demo Controls → **Reset demo data** → confirm.
+1. **Demo 1** → borough chart appears right. One line: "Gemini writes the SQL, BigQuery runs it over 27M rows."
+2. Open **View SQL** expander → "full transparency, auditable."
+3. **Demo 4** → NYC density map renders. "Same pipeline — it selected coordinates, the dashboard picked the right visualization."
+4. Sidebar → point at **AI Anomaly Alerts** (red HIGH badges) and the **14-Day Forecast** panel (right column). "ARIMA model forecasts volume; deviations become alerts."
+5. Click **Investigate** on the top anomaly (Missed Collection, Brooklyn, 2021-10-28).
+6. Scroll to **Cases** → the case is expanded. Click through the 4 drill tabs quickly. "Templated BigQuery drills — top ZIPs, peak hours, agencies — deterministic, not improvised SQL."
+7. Point at the **playbook checklist** (DSNY). Tick the steps. Click **Draft with AI** — "Gemini writes the handoff email from the case data: the real complaint counts, the top ZIPs from the drill-down, and the playbook actions. Nothing invented." Click **Send (demo)** — "goes to a demo outbox; production would be the agency's ticketing system."
+8. Click **Mark actioned** → case auto-evaluates → **CLOSED (improved)** with metric tiles and the before/after chart. "Volume dropped 75% after the response — beating both the seasonal and citywide baselines. That's a verified outcome, not a checkbox."
+9. Click **Watch this segment** on the case → point at **Watchlists** in the sidebar. "Any segment can be monitored; the app re-evaluates on every open."
+10. Click **Generate Brief** → scroll: Situation → Alerts → Investigation Cases → Recommended Actions (cites the playbook). Close: "Question to decision to verified outcome — live on Cloud Run."
+
+## Flow narration details
+
+### Flow 1 — Natural language to insight (~50s)
 
 1. Click **Demo 1** ("Which boroughs had the most complaints last month?").
-2. While it runs (~8s), narrate: "Gemini converts the question to BigQuery SQL through a Google ADK agent, runs it against 27 million real service requests, and charts the answer."
-3. Point at the answer: Brooklyn leads with ~75,000 complaints; chart shows all five boroughs.
+2. While it runs, narrate: "Gemini converts the question to BigQuery SQL, runs it against 27 million real service requests, and charts the answer."
+3. Point at the answer: Brooklyn leads; chart shows all five boroughs.
 4. Open the **View SQL** expander: "Full transparency — analysts can audit every query." Mention the CSV download.
-5. Type the follow-up: "What about just noise complaints?" — the agent understands context (Manhattan takes the lead). Point at the suggested follow-up chips: "The AI guides the exploration."
+5. Optional follow-up: type "What about just noise complaints?" — the agent understands context. Point at the suggested follow-up chips.
 
-## Flow 1b — The map (~20s, optional crowd-pleaser)
+### Flow 1b — The map (~20s)
 
 1. Click **Demo 4** ("Map noise complaints across the city").
 2. An interactive density map of NYC renders — hotspots glow in Manhattan and the Bronx.
-3. One line: "Same pipeline — Gemini just selected coordinates instead of aggregates, and the dashboard picked the right visualization automatically."
+3. One line: "Same pipeline — coordinates instead of aggregates, and the dashboard picked the right visualization automatically."
 
-## Flow 2 — AI anomaly detection + forecast (~45s)
+### Flow 2 — AI anomaly detection + forecast (~45s)
 
 1. Point at the sidebar **AI Anomaly Alerts** — red HIGH badges.
-2. Narrate: "A BigQuery ML ARIMA model continuously forecasts expected complaint volume. When reality deviates, CityMind flags it — here it caught citywide spikes driven by missed garbage collection in Brooklyn and Staten Island, 14–16% above forecast."
-3. Point at the **14-Day Complaint Volume Forecast** panel (right column): "The same model looks forward — dashed line is the forecast, shaded band is 90% confidence. That's how a department head plans staffing for next week, not just reacts to last week."
-4. Ask in chat: "Are there any anomalies I should know about?" — the agent explains the same alerts conversationally.
+2. Narrate: "A BigQuery ML ARIMA model forecasts expected complaint volume. When reality deviates, CityMind flags it — here it caught spikes driven by missed garbage collection in Brooklyn, 14-16% above forecast."
+3. Point at the **14-Day Complaint Volume Forecast** panel: "Dashed line is the forecast, shaded band is 90% confidence — that's how a department head plans staffing for next week."
 
-## Flow 3 — One-click decision brief (~45s)
+### Flow 3 — The Action Loop (~75s) — the differentiator
+
+1. Sidebar → **Investigate** on the top anomaly. "One click opens a case — strictly one per anomaly — and runs four templated BigQuery drill-downs."
+2. The case opens under **Cases**: drill tabs, then the **playbook checklist** — "structured response playbooks per complaint type: who acts, who escalates, who monitors. The DSNY playbook matched automatically."
+3. Check steps, **Open email draft**, then **Mark actioned**.
+4. Case evaluates and closes **improved**, with metric tiles (segment vs seasonal vs citywide) and the before/after chart. "The honest part: improvement must beat BOTH the same-weekday seasonal pattern and the citywide trend. Otherwise the case escalates instead of closing."
+5. **Watch this segment** → Watchlists sidebar. "Monitored on every open; fires an alert banner on a spike."
+
+### Flow 4 — One-click decision brief (~45s)
 
 1. Click **Generate Brief**.
-2. While it runs (~10s), narrate: "Gemini fuses the session's findings, live KPIs, and active anomalies into an executive brief a department head can act on."
-3. Scroll the brief: Situation Summary → Key Findings → Active Alerts → Recommended Actions → Priority Score.
-4. Close: "From question to decision in under three minutes, on a live Cloud Run deployment."
+2. Narrate: "Gemini fuses session findings, live KPIs, anomalies — and the investigation cases, playbook steps, and outcome verdicts — into an executive brief."
+3. Scroll: Situation Summary → Key Findings → Active Alerts → Investigation Cases → Recommended Actions (cites the playbook, not invented actions) → Priority Score.
+
+## Judge Q&A (prepare these)
+
+- **"Is the data live?"** — "Public NYC 311 snapshot through Nov 2021; all date logic is anchored to it. Live ingest is 311 API → Pub/Sub → BigQuery — the queries don't change."
+- **"Does ticking the checklist mean it worked?"** — "No. The checklist is workflow. The outcome check is BigQuery math: 7 days after vs before, compared against seasonal and citywide baselines. If it doesn't beat both, the case escalates."
+- **"What's different from ChatGPT + a dashboard?"** — "Persistent investigation cases, deterministic drill-downs, agency playbooks, ML anomaly detection, and measured outcomes — an operational loop, not ad-hoc summaries."
+- **"What's next?"** — "Auth with per-agency cases, live 311 ingest, and ticketing integration instead of the demo outbox. Hourly outcome evaluation already ships as a Cloud Run Job + Scheduler (`deploy-scheduler.ps1` / `python -m jobs.evaluate`) — Phase 0 ops path; page-load re-eval still works for demos."
+- **"Why Firestore + BigQuery?"** — "BigQuery for 27M-row analytics; Firestore for low-volume, frequently-updated workflow state — cases and watchlists. Each store does what it's good at."
+- **"Is this Live or Demo?"** — "Look at the sidebar banner. LIVE = real BigQuery on the frozen snapshot. DEMO = `USE_FALLBACK=true` canned data. DEGRADED = live intended but a loader failed — we never pass unlabeled canned KPIs as live."
 
 ## Demo-day insurance
 
-- If Wi-Fi or APIs fail: restart with `USE_FALLBACK=true` — the entire UI works offline with realistic canned data (answers, charts, KPIs, anomalies, brief).
-- Backup: play the pre-recorded 2-minute video.
+- If Wi-Fi or APIs fail: restart with `USE_FALLBACK=true` — the entire UI including the Action Loop works offline (local JSON store instead of Firestore).
+- Backup: play the pre-recorded 2-minute video (record after final rehearsal).
 - Warm up before presenting: load the app once and run Demo 1 so caches are hot.
+- If someone else opened cases on the shared URL: **Reset demo data** in the sidebar.
 
 ## Tech stack one-liner (for judges)
 
-Streamlit on Cloud Run · Google ADK agent · Gemini 2.5 Flash (NL-to-SQL + briefs, via Vertex AI) · BigQuery + BigQuery ML ARIMA_PLUS · NYC 311 open dataset.
+Streamlit on Cloud Run · Google ADK agent · Gemini 2.5 Flash (NL-to-SQL + briefs, via Vertex AI) · BigQuery + BigQuery ML ARIMA_PLUS · Firestore (cases, watchlists, outcomes) · NYC 311 open dataset.

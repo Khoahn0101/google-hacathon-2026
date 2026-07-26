@@ -1,0 +1,56 @@
+{
+  "id": "noise",
+  "title": "Noise Complaint Surge Response",
+  "match": ["Noise", "Noise - Residential", "Noise - Street/Sidewalk", "Noise - Commercial", "Noise - Vehicle"],
+  "owner_agency": "NYPD",
+  "escalation_threshold_pct": 30,
+  "sla_hint": "NYPD responds to noise complaints as resources permit; sustained surges justify targeted patrol scheduling.",
+  "steps": [
+    {
+      "action": "assign",
+      "role": "precinct_liaison",
+      "text": "Share the top ZIPs and peak-hour drill-down with the affected precincts; request targeted patrol coverage during peak hours (typically 22:00-02:00)."
+    },
+    {
+      "action": "assign",
+      "role": "ops_analyst",
+      "text": "Check DOB after-hours construction permits and DOT street activity permits in the affected ZIPs for the anomaly window."
+    },
+    {
+      "action": "escalate",
+      "role": "community_affairs",
+      "text": "If the surge is event-driven or recurring weekly, escalate to community affairs for coordination with venue operators or event organizers."
+    },
+    {
+      "action": "monitor",
+      "role": "ops_analyst",
+      "text": "Track nightly noise complaint counts in the affected ZIPs for 7 days after patrol adjustment."
+    }
+  ],
+  "escalation": {
+    "next_owner": "NYPD",
+    "to_role": "community_affairs",
+    "steps": [
+      {
+        "action": "escalate",
+        "role": "community_affairs",
+        "text": "Prior patrol adjustment did not beat baselines — convene venue/event operators in the top ZIPs within 48h."
+      },
+      {
+        "action": "assign",
+        "role": "precinct_liaison",
+        "text": "Extend peak-hour coverage and document repeat addresses from the drill-down for summons follow-up."
+      },
+      {
+        "action": "monitor",
+        "role": "ops_analyst",
+        "text": "Re-monitor nightly volume for 7 days under the new intervention window."
+      }
+    ]
+  },
+  "email_template": {
+    "to_role": "precinct_liaison",
+    "subject": "[CityMind] Noise complaint surge in {borough} — patrol coverage requested",
+    "body": "Team,\n\nCityMind detected a noise complaint surge in {borough} on {detected_date} ({observed_count} complaints, {deviation_pct}% above forecast).\n\nTop affected ZIPs: {top_zips}\nPeak hours: see hour-of-day drill-down (typically late evening).\n\nRequested actions:\n1. Targeted patrol coverage during peak hours\n2. Permit check for after-hours construction/events\n3. Status update within 48 hours\n\nDetails and drill-downs: CityMind dashboard.\n"
+  }
+}
